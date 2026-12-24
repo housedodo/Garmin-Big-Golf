@@ -1,5 +1,6 @@
 using Toybox.Graphics;
 using Toybox.Math;
+using Toybox.WatchUi;
 
 // 3D view of a shot from a camera that follows the ball.
 // World: x to the side, y up, z metres ahead of where the shot started.
@@ -14,8 +15,10 @@ class Scene {
     private var camZ = -18.0;
     private var w = 454;
     private var h = 454;
+    private var background;
 
     function initialize() {
+        background = WatchUi.loadResource(Rez.Drawables.Background);
     }
 
     private function sx(x, z) {
@@ -65,29 +68,10 @@ class Scene {
                         [sx(hb, b), sy(0, b)], [sx(-hb, b), sy(0, b)]]);
     }
 
+    // The painted sky and mountains, then plain ground below the horizon.
     private function sky(dc) {
         var horizon = (h * HORIZON).toNumber();
-        for (var i = 0; i < 14; i++) {
-            paint(dc, mix(0x0B2A6B, 0xCFE4F2, i / 13.0));
-            dc.fillRectangle(0, horizon * i / 14, w, horizon / 14 + 1);
-        }
-        // sun
-        paint(dc, 0xF8E7B0);
-        dc.fillCircle(w * 0.76, h * 0.20, w * 0.055);
-        paint(dc, 0xFFF8DC);
-        dc.fillCircle(w * 0.76, h * 0.20, w * 0.04);
-        // clouds
-        paint(dc, 0xE8F1F8);
-        dc.fillEllipse(w * 0.26, h * 0.23, w * 0.10, h * 0.022);
-        dc.fillEllipse(w * 0.31, h * 0.21, w * 0.06, h * 0.028);
-        dc.fillEllipse(w * 0.62, h * 0.31, w * 0.08, h * 0.014);
-        // two ranges of hills on the horizon
-        paint(dc, 0x7D9CC0);
-        dc.fillPolygon([[0, horizon], [0, h * 0.38], [w * 0.16, h * 0.35], [w * 0.34, h * 0.42],
-                        [w * 0.55, h * 0.37], [w * 0.72, h * 0.41], [w * 0.88, h * 0.36], [w, h * 0.40], [w, horizon]]);
-        paint(dc, 0x4F7A6B);
-        dc.fillPolygon([[0, horizon], [0, h * 0.43], [w * 0.22, h * 0.41], [w * 0.45, h * 0.445],
-                        [w * 0.66, h * 0.42], [w, h * 0.44], [w, horizon]]);
+        dc.drawBitmap(0, 0, background);
         paint(dc, 0x1F5C33);
         dc.fillRectangle(0, horizon, w, h - horizon);
     }
