@@ -1,0 +1,6 @@
+*.prg
+*.zip
+*.der
+*.pem
+bin/
+__pycache__/
