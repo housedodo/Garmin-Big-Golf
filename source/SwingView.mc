@@ -37,7 +37,7 @@ class SwingView extends WatchUi.View {
             text(dc, 45, Graphics.FONT_SMALL, "Sensor failed");
             text(dc, 60, Graphics.FONT_TINY, "BACK to return");
         } else if (model.state == :flying) {
-            scene.draw(dc, model.shot, model.frame, model.onCourse ? model.course : null);
+            scene.draw(dc, model);
         } else if (model.state == :result) {
             drawResult(dc);
         } else {

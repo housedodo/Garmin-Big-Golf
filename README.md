@@ -21,8 +21,9 @@ Swing with the watch on and see an estimated carry distance.
 - START swings again, BACK returns to the club list.
 
 ## Limits
-- Carry only: no roll, wind, slice or hook.
+- No wind, slice or hook. The roll is a fixed share of carry for each club.
 - Any fast wrist movement above 600 deg/s (350 for the wedge) counts as a swing.
-- Each shot plays as a 3D flight seen from a chase camera.
-- Course: one straight par 4. No aiming or roll; two putts are added once you reach the green.
+- Each shot plays as a 3D flight seen from a chase camera, with an impact flash,
+  slow motion at the top and a bounce and roll on landing.
+- Course: one straight par 4. No aiming; two putts are added once you reach the green.
 - Launch angle, spin and strike quality are assumed for each club.
