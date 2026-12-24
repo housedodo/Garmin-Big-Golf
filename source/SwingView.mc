@@ -3,6 +3,7 @@ using Toybox.WatchUi;
 
 class SwingView extends WatchUi.View {
     private var model;
+    private var scene = new Scene();
 
     function initialize(m) {
         View.initialize();
@@ -35,6 +36,8 @@ class SwingView extends WatchUi.View {
         } else if (model.state == :error) {
             text(dc, 45, Graphics.FONT_SMALL, "Sensor failed");
             text(dc, 60, Graphics.FONT_TINY, "BACK to return");
+        } else if (model.state == :flying) {
+            scene.draw(dc, model.shot, model.frame, model.onCourse ? model.course : null);
         } else if (model.state == :result) {
             drawResult(dc);
         } else {
@@ -70,19 +73,8 @@ class SwingView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(mid, row(dc, c.PIN) - w * 0.05, w * 0.03, w * 0.02);
 
-        // ball: moves along the hole, drawn bigger and higher above its shadow as it climbs
-        var at = c.ball;
-        var height = 0.0;
-        if (model.state == :flying) {
-            var point = model.shot[:path][model.frame];
-            var scale = c.reach(model.shot[:carry]) / (model.shot[:carry] > 1 ? model.shot[:carry] : 1);
-            at = c.from + c.dir * point[0] * scale;
-            height = point[1] * scale;
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(mid, row(dc, at), 6);
-        }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(mid + height * 1.5, row(dc, at), 7 + height / 4);
+        dc.fillCircle(mid, row(dc, c.ball), 7);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (model.state == :holed) {

@@ -21,7 +21,7 @@ class SwingModel {
     var state = :menu;
     var onCourse = false;
     var course = null;
-    var frame = 0;         // animation position in shot[:path]
+    var frame = 0;         // animation frame of the flight
     var club = 0;
     var rate = 25;
     var peak = 0.0;        // deg/s
@@ -133,26 +133,23 @@ class SwingModel {
             tempo = findTempo(best);
             compute();
             buzz(500);
-            if (onCourse) {
-                fly();
-            } else {
-                state = :result;
-            }
+            fly();
             WatchUi.requestUpdate();
         }
     }
 
     private function fly() {
-        course.hit();
+        if (onCourse) { course.hit(); }
         frame = 0;
         state = :flying;
         timer = new Timer.Timer();
-        timer.start(method(:onFrame), 100, true);
+        timer.start(method(:onFrame), 50, true);
     }
 
     function onFrame() as Void {
         frame++;
-        if (frame >= shot[:path].size() - 1) {
+        // hold the landing spot for a second before moving on
+        if (frame >= (shot[:path].size() - 1) * 4 + 20) {
             land();
         } else {
             WatchUi.requestUpdate();
@@ -161,8 +158,12 @@ class SwingModel {
 
     private function land() {
         stop();
-        course.finish(course.reach(shot[:carry]));
-        state = course.holed() ? :holed : :course;
+        if (onCourse) {
+            course.finish(course.reach(shot[:carry]));
+            state = course.holed() ? :holed : :course;
+        } else {
+            state = :result;
+        }
         buzz(200);
         WatchUi.requestUpdate();
     }
