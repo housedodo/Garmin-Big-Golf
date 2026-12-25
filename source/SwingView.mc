@@ -30,7 +30,9 @@ class SwingView extends WatchUi.View {
             text(dc, 65, Graphics.FONT_TINY, "UP/DOWN change");
             text(dc, 77, Graphics.FONT_TINY, "START to swing");
         } else if (model.state == :armed) {
+            text(dc, 22, Graphics.FONT_XTINY, "Stand still, then");
             text(dc, 40, Graphics.FONT_LARGE, "Swing!");
+            text(dc, 84, Graphics.FONT_XTINY, model.hint);
             text(dc, 60, Graphics.FONT_TINY, model.NAMES[model.club]);
             text(dc, 72, Graphics.FONT_TINY, model.rate + " Hz");
         } else if (model.state == :error) {

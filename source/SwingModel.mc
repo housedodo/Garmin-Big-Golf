@@ -16,7 +16,7 @@ class SwingModel {
     const ROLL   = [0.08, 0.04, 0.015]; // roll after landing, as a share of carry
 
     // animation lengths in frames of 50 ms
-    const FREEZE = 8;      // pause at impact
+    const FREEZE = 4;      // pause at impact
     const BOUNCE = 24;
     const HOLD   = 24;
 
@@ -40,7 +40,13 @@ class SwingModel {
     var headSpeed = 0.0;   // m/s
     var shot = null;
 
-    private var samples = [];
+    var hint = "";         // why the last movement was not counted
+
+    private var samples = []; // rotation speed, deg/s
+    private var xs = [];
+    private var ys = [];
+    private var zs = [];
+    private var judged = -1;  // peaks up to this sample have been rejected
     private var timer = null;
 
     function initialize() {
@@ -74,6 +80,11 @@ class SwingModel {
 
     function arm() {
         samples = [];
+        xs = [];
+        ys = [];
+        zs = [];
+        judged = -1;
+        hint = "";
         var max = 25;
         if (Sensor has :getMaxSampleRateForSensorType) {
             max = Sensor.getMaxSampleRateForSensorType(:gyroscope);
@@ -125,28 +136,46 @@ class SwingModel {
         if (state != :armed || data.gyroscopeData == null) { return; }
         var g = data.gyroscopeData;
         for (var i = 0; i < g.x.size(); i++) {
+            xs.add(g.x[i]);
+            ys.add(g.y[i]);
+            zs.add(g.z[i]);
             samples.add(Math.sqrt(g.x[i] * g.x[i] + g.y[i] * g.y[i] + g.z[i] * g.z[i]));
         }
-        // keep the last 4 seconds
-        if (samples.size() > rate * 4) {
-            samples = samples.slice(samples.size() - rate * 4, null);
+        // keep the last 5 seconds
+        var extra = samples.size() - rate * 5;
+        if (extra > 0) {
+            samples = samples.slice(extra, null);
+            xs = xs.slice(extra, null);
+            ys = ys.slice(extra, null);
+            zs = zs.slice(extra, null);
+            judged -= extra;
         }
 
-        var best = 0;
-        for (var i = 1; i < samples.size(); i++) {
-            if (samples[i] > samples[best]) { best = i; }
+        var best = -1;
+        for (var i = judged < 0 ? 0 : judged + 1; i < samples.size(); i++) {
+            if (best < 0 || samples[i] > samples[best]) { best = i; }
         }
         var needed = club == 2 ? SOFT : TRIGGER;
-        // wait half a second past the peak so a rising swing is not cut off
-        if (samples.size() > 0 && samples[best] >= needed && samples.size() - best > rate / 2) {
-            stop();
-            peak = samples[best];
-            tempo = findTempo(best);
-            compute();
-            buzz(350);
-            fly();
+        if (best < 0 || samples[best] < needed) { return; }
+        // decide once the movement is clearly slowing, or half a second has passed
+        var after = samples.size() - 1 - best;
+        var slowing = after >= rate * 15 / 100 && samples[samples.size() - 1] < 0.7 * samples[best];
+        if (!slowing && after < rate / 2) { return; }
+
+        var verdict = Swing.judge(samples, xs, ys, zs, best, rate, club == 2);
+        if (!verdict[:ok]) {
+            judged = best;
+            hint = verdict[:hint];
             WatchUi.requestUpdate();
+            return;
         }
+        stop();
+        peak = samples[best];
+        tempo = verdict[:tempo];
+        compute();
+        buzz(350);
+        fly();
+        WatchUi.requestUpdate();
     }
 
     // How much the lie shortens this shot.
@@ -161,12 +190,6 @@ class SwingModel {
 
     function pathIndex() {
         return flown.toNumber() / 4;
-    }
-
-    // True around the top of the flight.
-    function slow() {
-        return state == :flying && flown < end() && ball()[1] > 0.93 * shot[:height] * scale()
-            && shot[:height] > 3;
     }
 
     // Where the ball is now, as [distance, height].
@@ -221,7 +244,7 @@ class SwingModel {
         tick++;
         if (tick > FREEZE) {
             if (flown < end()) {
-                flown += slow() ? 0.4 : 1.0;
+                flown += 1.0;
                 if (flown >= end()) {
                     flown = end();
                     buzz(80); // landing
@@ -248,27 +271,6 @@ class SwingModel {
         }
         buzz(200);
         WatchUi.requestUpdate();
-    }
-
-    // Backswing time divided by downswing time, or null if unclear.
-    private function findTempo(impact) {
-        // top of backswing: slowest point 0.1 to 0.6 s before the peak
-        var from = impact - rate * 6 / 10;
-        var to = impact - rate / 10;
-        if (from < 0 || to <= from) { return null; }
-        var top = from;
-        for (var i = from; i <= to; i++) {
-            if (samples[i] < samples[top]) { top = i; }
-        }
-        // takeaway: going back from the top, the first still moment after real movement
-        var moved = false;
-        for (var i = top; i >= 0; i--) {
-            if (samples[i] > 120) { moved = true; }
-            if (moved && samples[i] < 40) {
-                return (top - i).toFloat() / (impact - top);
-            }
-        }
-        return null;
     }
 
     private function compute() {

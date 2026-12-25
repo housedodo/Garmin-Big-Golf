@@ -22,8 +22,11 @@ Swing with the watch on and see an estimated carry distance.
 
 ## Limits
 - No wind, slice or hook. The roll is a fixed share of carry for each club.
-- Any fast wrist movement above 600 deg/s (350 for the wedge) counts as a swing.
-- Each shot plays as a 3D flight seen from a chase camera, with an impact flash,
-  slow motion at the top and a bounce and roll on landing.
+- A swing counts when you stand still for a moment, turn back and swing through:
+  a peak of 600 deg/s, 120 degrees back and 90 through (wedge: 350, 60 and 45).
+  The backswing has to stay below 60% of the peak speed, which rules out waving.
+- The watch delivers motion data once a second, so the result can lag by up to about 1 s.
+- Each shot plays as a 3D flight seen from a chase camera, with an impact flash
+  and a bounce and roll on landing.
 - Course: one straight par 4. No aiming; two putts are added once you reach the green.
 - Launch angle, spin and strike quality are assumed for each club.

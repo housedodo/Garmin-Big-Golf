@@ -255,16 +255,7 @@ class Scene {
             }
         }
 
-        // cinema bars during slow motion
         var label = z.format("%d") + " m";
-        if (model.slow()) {
-            paint(dc, Graphics.COLOR_BLACK);
-            dc.fillRectangle(0, 0, w, h * 0.16);
-            dc.fillRectangle(0, h * 0.84, w, h * 0.16);
-            paint(dc, Graphics.COLOR_WHITE);
-            dc.drawText(w / 2, h * 0.90, Graphics.FONT_XTINY, "height " + y.format("%d") + " m",
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        }
         paint(dc, Graphics.COLOR_BLACK);
         dc.drawText(w / 2 + 2, h * 0.11 + 2, Graphics.FONT_TINY, label,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
