@@ -25,6 +25,8 @@ Swing with the watch on and see an estimated carry distance.
 - A swing counts when you stand still for a moment, turn back and swing through:
   a peak of 600 deg/s, 120 degrees back and 90 through (wedge: 350, 60 and 45).
   The backswing has to stay below 60% of the peak speed, which rules out waving.
+- To rule out racket-style swings, the arm has to hang down at the start and be within
+  60 degrees of that direction again at impact. "arm" on the result screen is that angle.
 - The watch delivers motion data once a second, so the result can lag by up to about 1 s.
 - Each shot plays as a 3D flight seen from a chase camera, with an impact flash
   and a bounce and roll on landing.

@@ -46,6 +46,8 @@ class SwingModel {
     private var xs = [];
     private var ys = [];
     private var zs = [];
+    private var acc = [[], [], []]; // accelerometer, milli-g
+    var armOff = 0.0;         // degrees off the starting direction at impact
     private var judged = -1;  // peaks up to this sample have been rejected
     private var timer = null;
 
@@ -83,6 +85,7 @@ class SwingModel {
         xs = [];
         ys = [];
         zs = [];
+        acc = [[], [], []];
         judged = -1;
         hint = "";
         var max = 25;
@@ -91,11 +94,16 @@ class SwingModel {
         } else if (Sensor has :getMaxSampleRate) {
             max = Sensor.getMaxSampleRate();
         }
+        if (Sensor has :getMaxSampleRateForSensorType) {
+            var other = Sensor.getMaxSampleRateForSensorType(:accelerometer);
+            if (other < max) { max = other; }
+        }
         rate = max > 100 ? 100 : max;
         try {
             Sensor.registerSensorDataListener(method(:onData), {
                 :period => 1,
-                :gyroscope => { :enabled => true, :sampleRate => rate }
+                :gyroscope => { :enabled => true, :sampleRate => rate },
+                :accelerometer => { :enabled => true, :sampleRate => rate }
             });
             state = :armed;
             buzz(200);
@@ -133,9 +141,14 @@ class SwingModel {
     }
 
     function onData(data as Sensor.SensorData) as Void {
-        if (state != :armed || data.gyroscopeData == null) { return; }
+        if (state != :armed || data.gyroscopeData == null || data.accelerometerData == null) { return; }
         var g = data.gyroscopeData;
-        for (var i = 0; i < g.x.size(); i++) {
+        var a = data.accelerometerData;
+        var count = g.x.size() < a.x.size() ? g.x.size() : a.x.size();
+        for (var i = 0; i < count; i++) {
+            acc[0].add(a.x[i]);
+            acc[1].add(a.y[i]);
+            acc[2].add(a.z[i]);
             xs.add(g.x[i]);
             ys.add(g.y[i]);
             zs.add(g.z[i]);
@@ -148,6 +161,7 @@ class SwingModel {
             xs = xs.slice(extra, null);
             ys = ys.slice(extra, null);
             zs = zs.slice(extra, null);
+            acc = [acc[0].slice(extra, null), acc[1].slice(extra, null), acc[2].slice(extra, null)];
             judged -= extra;
         }
 
@@ -162,7 +176,7 @@ class SwingModel {
         var slowing = after >= rate * 15 / 100 && samples[samples.size() - 1] < 0.7 * samples[best];
         if (!slowing && after < rate / 2) { return; }
 
-        var verdict = Swing.judge(samples, xs, ys, zs, best, rate, club == 2);
+        var verdict = Swing.judge(samples, xs, ys, zs, acc, best, rate, club == 2);
         if (!verdict[:ok]) {
             judged = best;
             hint = verdict[:hint];
@@ -172,6 +186,7 @@ class SwingModel {
         stop();
         peak = samples[best];
         tempo = verdict[:tempo];
+        armOff = verdict[:arm];
         compute();
         buzz(350);
         fly();

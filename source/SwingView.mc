@@ -117,7 +117,7 @@ class SwingView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         text(dc, 69, Graphics.FONT_XTINY, "club " + (model.headSpeed * 3.6).format("%d") + " km/h");
         var tempo = model.tempo == null ? "-" : model.tempo.format("%.1f") + ":1";
-        text(dc, 77, Graphics.FONT_XTINY, "tempo " + tempo);
+        text(dc, 77, Graphics.FONT_XTINY, "tempo " + tempo + "  arm " + model.armOff.format("%d"));
         text(dc, 85, Graphics.FONT_XTINY, model.peak.format("%d") + " deg/s @ " + model.rate + " Hz");
     }
 }
